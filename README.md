@@ -5,7 +5,7 @@ Sitio web de la **Escuela Normal Superior "Fray Justo Santa María de Oro"** de 
 
 Es un sitio **estático**: no necesita servidor ni base de datos y se publica gratis con GitHub Pages.
 
-> **Sitio publicado:** _completar con la dirección de GitHub Pages una vez publicado_ (ver [Publicar](#publicar-en-github-pages)).
+> **Sitio publicado:** <https://escuelanormalfrayjusto.github.io/escuela-normal/>
 
 ---
 
@@ -34,7 +34,7 @@ HTML5 · CSS3 · [Bootstrap](https://getbootstrap.com/) 5.3.0 · [Font Awesome F
 ├── galeria*.html                Galería principal y un archivo por álbum
 ├── nivel-*.html                 Una página por nivel
 ├── consulta-enviada.html        Página de agradecimiento del formulario
-├── robots.txt                   Indicaciones para buscadores
+├── robots.txt, sitemap.xml      Indicaciones y mapa del sitio para buscadores
 ├── .nojekyll                    Evita que GitHub Pages procese el sitio con Jekyll
 └── assets/
     ├── css/styles.css           Estilos propios (se cargan después de Bootstrap)
@@ -60,18 +60,21 @@ Todos los enlaces del sitio son relativos, así que funciona igual en esa direcc
 ## Cómo actualizar el contenido
 
 ### Noticias (planilla de Google Sheets)
-Las noticias **no se editan en el código**: se cargan desde una planilla de Google publicada como CSV (la dirección está en la constante `URL_CSV_GOOGLE_SHEETS` dentro de `noticias.html`). La primera fila de la planilla debe tener estos encabezados:
+Las noticias **no se editan en el código**: se cargan desde una planilla de Google publicada como CSV (la dirección está en la constante `URL_CSV_GOOGLE_SHEETS` dentro de `noticias.html`). Cada fila de la hoja es una noticia. La primera fila lleva los encabezados:
 
 | Columna | Qué poner |
 |---|---|
-| `fecha` | `AAAA-MM-DD` (por ejemplo `2026-11-20`). Si todas las filas tienen fecha, se ordenan de la más nueva a la más vieja. |
-| `categoria` | Etiqueta corta (por ejemplo `ACTOS`). |
+| `fecha` | `2026-12-01` (o `01/12/2026`). Ordena las noticias: la más reciente va arriba. |
+| `categoria` | Etiqueta corta (por ejemplo `Avisos`). Opcional: si se deja vacía, no se muestra nada. |
 | `titulo` | Título de la noticia. |
-| `texto` (o `resumen`) | Cuerpo. Si es largo se muestra cortado con "Leer noticia completa". |
-| `imagen` | Ruta o dirección de una imagen (opcional). |
-| `autor` (o `publicado_por`) | Opcional; se muestra como "Publicado por". |
+| `texto` | Cuerpo. Se respetan los saltos de línea (Alt+Enter dentro de la celda). Si supera ~450 caracteres se corta y aparece "Leer noticia completa". |
+| `autor` | Opcional; se muestra como "Publicado por". |
+| `imagen` | Opcional; dirección `https://...` o ruta del sitio (`assets/img/...`). |
 
-La noticia más reciente aparece grande y las demás al costado ("Ver más noticias" muestra el resto). Si la planilla está vacía, se ve "Aún no hay noticias publicadas".
+- Los encabezados se reconocen **con o sin tilde y en mayúsculas o minúsculas** (`título`, `Título` y `TITULO` valen igual). También se aceptan nombres alternativos: `descripcion`/`detalle`/`contenido` para el texto, `etiqueta` para la categoría, `publicado por` para el autor, `foto` para la imagen.
+- Las noticias se muestran **una debajo de la otra**, de la más reciente a la más antigua. Se ven 5 y el resto con el botón "Ver más noticias". Con la misma fecha, la fila cargada más abajo en la hoja aparece primero.
+- Si la hoja está vacía se ve "Aún no hay noticias publicadas"; si Google no responde, "No pudimos cargar las noticias en este momento".
+- Los cambios de la hoja tardan unos minutos en verse en el sitio (Google actualiza el CSV publicado con demora). Para que se actualice solo, en **Archivo → Compartir → Publicar en la web** debe estar tildada la opción de republicar automáticamente.
 
 ### Fotos de las galerías
 1. Guardá la foto en `assets/img/Galeria/<Álbum>/`. **Antes, achicala**: máximo 2560 px de lado mayor y menos de ~1,5 MB (si no, la página se vuelve lenta).
@@ -98,12 +101,18 @@ Están **repetidos en cada página**. Si cambia un ítem del menú, un dato de c
 - Todas las imágenes con texto `alt`, carga diferida (`lazy`) y fotos optimizadas (de ~46 MB a ~6 MB en las más pesadas); sin ubicación GPS incrustada en las fotos.
 - Página rápida y adaptada a celulares (`viewport`, diseño responsive).
 
-**Pendiente de hacer una vez publicado el sitio**
-1. **Dirección canónica, sitemap y `og:image`:** necesitan la dirección final del sitio (`https://USUARIO.github.io/REPOSITORIO/`). Con esa dirección se agregan `rel="canonical"`, `og:url`, `og:image`, `sitemap.xml` y la línea `Sitemap:` de `robots.txt`.
-2. **Google Search Console** (<https://search.google.com/search-console>): agregar el sitio, enviar el `sitemap.xml` y pedir la indexación de la portada.
-3. **Perfil de Empresa de Google** (Google Maps): crear o reclamar la ficha de la escuela con la misma dirección y enlazar el sitio. Es lo que más ayuda a aparecer en búsquedas locales ("escuela normal Jáchal").
-4. **Enlaces:** poner la dirección del sitio en la página de Facebook y en otros sitios oficiales.
-5. **Contenido vivo:** publicar noticias con regularidad. Aviso: las noticias se cargan con JavaScript desde Google Sheets, por lo que Google puede indexarlas con menos facilidad que el texto fijo de las páginas.
+**Ya configurado con la dirección real del sitio**
+- `rel="canonical"` en cada página, `sitemap.xml` (14 páginas; `consulta-enviada.html` queda afuera a propósito) y `og:url`.
+- Imagen para compartir en redes (`assets/img/og-imagen.jpg`, 1200×630), datos estructurados completos (`School` en la portada y migas de pan `BreadcrumbList` en las demás páginas).
+- Si algún día cambia la dirección del sitio (por ejemplo con dominio propio), hay que actualizar `https://escuelanormalfrayjusto.github.io/escuela-normal/` en todos los `.html`, en `sitemap.xml` y en `robots.txt` (buscar y reemplazar).
+
+**Pendiente (se hace fuera del código)**
+1. **Google Search Console** (<https://search.google.com/search-console>): agregar la propiedad con **"Prefijo de URL"** `https://escuelanormalfrayjusto.github.io/escuela-normal/`, verificarla (método "Etiqueta HTML": se pega una línea en el `<head>` de `index.html`), enviar `https://escuelanormalfrayjusto.github.io/escuela-normal/sitemap.xml` en "Sitemaps" y pedir la indexación de la portada.
+2. **Perfil de Empresa de Google** (Google Maps): crear o reclamar la ficha de la escuela con la misma dirección y enlazar el sitio. Es lo que más ayuda a aparecer en búsquedas locales ("escuela normal Jáchal").
+3. **Enlaces:** poner la dirección del sitio en la página de Facebook y en otros sitios oficiales (Municipalidad, Ministerio de Educación).
+4. **Contenido vivo:** completar los niveles que dicen "Sección en actualización" y publicar noticias con regularidad. Aviso: las noticias se cargan con JavaScript desde Google Sheets, por lo que Google puede indexarlas con menos facilidad que el texto fijo de las páginas.
+
+> Nota técnica: al ser un sitio de proyecto de GitHub Pages, los buscadores ignoran el `robots.txt` de esta carpeta (solo leen el de la raíz del dominio). No molesta, pero lo que cuenta es el sitemap enviado en Search Console.
 
 > Ninguna mejora de SEO garantiza una posición determinada: Google tarda días o semanas en reflejar los cambios.
 

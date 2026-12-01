@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://escuelanormalfrayjusto.github.io/escuela-normal/sitemap.xml
